@@ -3,7 +3,8 @@
 from .rapport import executer
 
 
-def principal():
+def principal() -> None:
+    """Lance la génération des rapports depuis donnees/ vers sorties/."""
     executer("donnees", "sorties")
 
 

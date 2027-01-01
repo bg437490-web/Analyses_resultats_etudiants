@@ -79,6 +79,7 @@ def notes_evaluees(notes: pd.DataFrame) -> pd.DataFrame:
     Returns:
         La table des notes qui ont une note finale.
     """
+    # dropna enlève les lignes dont la note finale est vide (les absents)
     return notes.dropna(subset=["note_finale"])
 
 
@@ -94,9 +95,11 @@ def resume_cours(notes: pd.DataFrame, cours: pd.DataFrame) -> pd.DataFrame:
     """
     resultats = []
     evaluees = notes_evaluees(notes)
+    # itertuples parcourt la table cours ligne par ligne
     for un_cours in cours.itertuples():
+        # on garde les notes finales des lignes dont id_cours est celui du cours
         notes_finales = evaluees.loc[evaluees["id_cours"] == un_cours.id_cours, "note_finale"]
-        # un cours sans note (OPT201) n'a ni moyenne ni meilleure note
+        # un cours sans note (OPT201) n'a ni moyenne ni meilleure note : on met nan (« pas un nombre »)
         a_des_notes = len(notes_finales) > 0
         resultats.append({
             "id_cours": un_cours.id_cours,
@@ -127,6 +130,7 @@ def resume_etudiants(
     evaluees = notes_evaluees(notes)
     resultats = []
     for un_etudiant in etudiants.itertuples():
+        # les lignes de notes de cet étudiant seulement
         siennes = evaluees[evaluees["id_etudiant"] == un_etudiant.id_etudiant]
         resultats.append({
             "id_etudiant": un_etudiant.id_etudiant,

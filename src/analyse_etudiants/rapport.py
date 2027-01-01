@@ -2,11 +2,21 @@
 
 import os
 
-from .analyse import est_valide, notes_evaluees, resume_cours, resume_etudiants
-from .chargement import charger_cours, charger_etudiants, charger_notes
-from .analyse import est_valide, notes_evaluees, resume_cours, resume_etudiants, resume_global
+import pandas as pd
 
-def formater_rapport_global(resume):
+from .analyse import resume_cours, resume_etudiants, resume_global
+from .chargement import charger_cours, charger_etudiants, charger_notes
+
+
+def formater_rapport_global(resume: dict) -> str:
+    """Fabrique le texte du rapport global.
+
+    Args:
+        resume: les indicateurs globaux.
+
+    Returns:
+        Le texte du rapport.
+    """
     texte = "RAPPORT GLOBAL\n==============\n"
     texte += "Étudiants           : " + str(resume["nb_etudiants"]) + "\n"
     texte += "Cours               : " + str(resume["nb_cours"]) + "\n"
@@ -16,7 +26,16 @@ def formater_rapport_global(resume):
     texte += "Taux de réussite    : " + format(resume["taux_reussite"], ".2f") + " %\n"
     return texte
 
-def formater_rapport_cours(ligne):
+
+def formater_rapport_cours(ligne: pd.Series) -> str:
+    """Fabrique le texte du rapport d'un cours.
+
+    Args:
+        ligne: une ligne du résumé des cours.
+
+    Returns:
+        Le texte du rapport, avec n/a si le cours n'a pas de note.
+    """
     texte = "RAPPORT DU COURS " + ligne["code_cours"] + "\n"
     texte += "Nom                 : " + ligne["nom_cours"] + "\n"
     texte += "Étudiants évalués   : " + str(int(ligne["nb_evalues"])) + "\n"
@@ -32,7 +51,16 @@ def formater_rapport_cours(ligne):
         texte += "Moins bonne note    : " + format(ligne["pire"], ".2f") + "\n"
     return texte
 
-def formater_rapport_etudiant(ligne):
+
+def formater_rapport_etudiant(ligne: pd.Series) -> str:
+    """Fabrique le texte du rapport d'un étudiant.
+
+    Args:
+        ligne: une ligne du résumé des étudiants.
+
+    Returns:
+        Le texte du rapport, avec n/a si l'étudiant n'a pas de note.
+    """
     texte = "RAPPORT DE " + ligne["nom_complet"] + "\n"
     texte += "Matricule           : " + ligne["matricule"] + "\n"
     texte += "Cohorte             : " + ligne["cohorte"] + "\n"
@@ -44,7 +72,17 @@ def formater_rapport_etudiant(ligne):
         texte += "Moyenne générale    : " + format(ligne["moyenne"], ".2f") + "\n"
     return texte
 
-def ecrire_texte(chemin, texte):
+
+def ecrire_texte(chemin: str, texte: str) -> None:
+    """Écrit un texte dans un fichier, en créant les dossiers manquants.
+
+    Args:
+        chemin: chemin du fichier.
+        texte: contenu à écrire.
+
+    Raises:
+        OSError: si l'écriture est impossible.
+    """
     dossier = os.path.dirname(chemin)
     if dossier:
         os.makedirs(dossier, exist_ok=True)
@@ -52,9 +90,29 @@ def ecrire_texte(chemin, texte):
     fichier.write(texte)
     fichier.close()
 
-def generer_rapports(etudiants, cours, notes, dossier_sortie):
-    # rapport global
+
+def generer_rapports(
+    etudiants: pd.DataFrame, cours: pd.DataFrame, notes: pd.DataFrame, dossier_sortie: str
+) -> dict[str, int]:
+    """Écrit tous les rapports.
+
+    Args:
+        etudiants: la table des étudiants.
+        cours: la table des cours.
+        notes: la table des notes.
+        dossier_sortie: dossier où écrire les rapports.
+
+    Returns:
+        Le nombre de fichiers écrits par catégorie.
+
+    Raises:
+        ValueError: si aucune note n'est évaluée.
+        OSError: si l'écriture est impossible.
+    """
+    # indicateurs globaux
     resume = resume_global(notes, etudiants, cours)
+
+    # rapport global
     texte = formater_rapport_global(resume)
     ecrire_texte(os.path.join(dossier_sortie, "rapport_global.txt"), texte)
 
@@ -73,7 +131,18 @@ def generer_rapports(etudiants, cours, notes, dossier_sortie):
     return {"global": 1, "cours": len(table_cours), "etudiants": len(table_etudiants)}
 
 
-def executer(dossier_donnees, dossier_sortie):
+def executer(dossier_donnees: str, dossier_sortie: str) -> None:
+    """Charge les données, génère les rapports et affiche un message.
+
+    Args:
+        dossier_donnees: dossier des fichiers CSV.
+        dossier_sortie: dossier des rapports.
+
+    Raises:
+        FileNotFoundError: si un fichier CSV est absent.
+        ValueError: si les données sont invalides.
+    """
+    # chargement
     etudiants = charger_etudiants(dossier_donnees)
     cours = charger_cours(dossier_donnees)
     notes = charger_notes(dossier_donnees)

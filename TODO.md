@@ -21,10 +21,10 @@ Chaque point renvoie à un objectif du cours (OS). L'énoncé détaille les cons
 - [X] `demo.py` doit tourner depuis un autre dossier une fois le package installé
 
 ## Jalon 3 — Qualité du code (OS3)
-- [ ] Docstrings (style Google) sur tout ce qui est public
-- [ ] Annotations de types sur les fonctions et méthodes
-- [ ] Validation des entrées : choisissez `TypeError` ou `ValueError` et justifiez-le
-- [ ] Fichier ou colonne manquants : message d'erreur clair, sans plantage brutal
+- [X] Docstrings (style Google) sur tout ce qui est public
+- [X] Annotations de types sur les fonctions et méthodes
+- [X] Validation des entrées : choisissez `TypeError` ou `ValueError` et justifiez-le
+- [X] Fichier ou colonne manquants : message d'erreur clair, sans plantage brutal
 
 ## Jalon 4 — Tests (OS4)
 - [ ] Tests de `calculer_note_finale`, `est_valide`, `taux_reussite` : cas normaux, cas limites (10 exactement), erreurs attendues
