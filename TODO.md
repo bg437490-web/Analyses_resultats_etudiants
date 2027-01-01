@@ -17,8 +17,8 @@ Chaque point renvoie à un objectif du cours (OS). L'énoncé détaille les cons
 - [X] `sorties/` contient exactement les mêmes fichiers que `sorties_avant/`
 
 ## Jalon 2 — Structure du package (OS2)
-- [ ] `__init__.py` est vide : décidez de l'API publique et complétez-le
-- [ ] `demo.py` doit tourner depuis un autre dossier une fois le package installé
+- [X] `__init__.py` est vide : décidez de l'API publique et complétez-le
+- [X] `demo.py` doit tourner depuis un autre dossier une fois le package installé
 
 ## Jalon 3 — Qualité du code (OS3)
 - [ ] Docstrings (style Google) sur tout ce qui est public
